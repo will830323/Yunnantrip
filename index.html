@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>云南十天跨年自由行</title>
+<meta name="claude:search" content="A travel companion app for a ten-day winter New Year trip through Kunming, Dali, Lijiang and Shangri-La in Yunnan, China. It has a route map, tap-through day-by-day schedule, Erhai loop plan, booking status board, pre-departure checklist, packing list, budget with an expense log in yuan and ringgit, and altitude and winter tips. Deep lake-blue design with marigold and Tibetan red accents, like a pocket travel guide or trip planner app.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#12355b">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Sora:wght@600;800&family=Noto+Sans+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1626);--ink:light-dark(#101c2c,#e8eef6);--mut:light-dark(#566578,#9fb0c4);--lake:#12355b;--lake2:light-dark(#eaf1f8,#12253b);--gold:#f2a900;--red:#c8102e;--line:light-dark(#d8e1ec,#243a55);--card:light-dark(#f6f9fc,#102036);--hi:light-dark(#12355b,#f2a900)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,"Noto Sans SC",sans-serif;line-height:1.15;margin:0}
+h2{font-size:clamp(26px,4vw,38px);margin-bottom:8px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+section{padding:48px 0}
+button,input,select{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}html{scroll-padding-top:64px;scroll-behavior:smooth}
+.sub{color:var(--mut);margin:0 0 24px;max-width:68ch}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:10px;background:var(--lake);color:#fff;font-weight:700}
+.btn.ghost{background:none;color:var(--ink);border:2px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--lake);color:#fff;padding:28px 0 8px;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center}
+.zh{font-family:"Ma Shan Zheng",serif;font-size:clamp(52px,8.5vw,100px);line-height:1;color:var(--gold)}
+.hero h1{font-size:clamp(24px,3.4vw,36px);margin:10px 0 10px;font-weight:800}
+.hero p{color:#cfdbea;margin:0 0 18px}
+.facts{display:flex;flex-wrap:wrap;gap:24px;margin:0 0 20px}
+.facts b{display:block;font:800 26px Sora,sans-serif;color:#fff}
+.facts span{font-size:13px;color:#aac0d8}
+.count{display:inline-block;background:var(--gold);color:#1a1300;font-weight:700;padding:8px 16px;border-radius:999px}
+#map{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .wrap{display:flex;gap:2px}
+nav.tabs a{flex:none;padding:14px 12px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+nav.tabs a:hover{color:var(--red)}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <div>
+   <div class="zh">云南十天跨年</div>
+   <h1>昆明 · 大理 · 丽江 · 香格里拉</h1>
+   <p>高铁、包车、古镇、雪山与洱海，在大理古城倒数迎接 2027。</p>
+   <div class="facts">
+    <div><b>12/28–1/6</b><span>2026–2027 · 10 天</span></div>
+    <div><b>2 人</b><span>同行</span></div>
+    <div><b>8 晚</b><span>住宿 + 凌晨回程</span></div>
+    <div><b>RM 9,650</b><span>预算（两人）</span></div>
+   </div>
+   <span class="count" id="count">倒数中…</span>
+  </div>
+  <svg id="map" viewBox="0 0 600 470" role="img" aria-label="云南行程路线示意图"></svg>
+ </div>
+</header>
+<nav class="tabs"><div class="wrap scroll">
+ <a href="#plan">每日行程</a><a href="#erhai">环洱海</a><a href="#book">预订</a><a href="#prep">出发准备</a><a href="#money">预算记账</a><a href="#tips">高原与冬季</a>
+</div></nav>
+
+<style>
+.days{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;margin-bottom:22px}
+.days button{flex:none;scroll-snap-align:start;min-width:92px;min-height:66px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 10px;text-align:left}
+.days button small{display:block;color:var(--mut);font-size:13px}
+.days button b{font-size:16px}
+.days button[aria-selected=true]{background:var(--lake);border-color:var(--lake);color:#fff}
+.days button[aria-selected=true] small{color:var(--gold)}
+.day{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px}
+.day h3{font-size:clamp(22px,3.2vw,32px);margin:4px 0 4px}
+.where{color:var(--red);font-weight:700}
+.lead{color:var(--mut);margin:0}
+.stops{list-style:none;margin:18px 0 0;padding:0;border-left:3px solid var(--gold)}
+.stops li{position:relative;padding:0 0 16px 20px}
+.stops li::before{content:"";position:absolute;left:-8px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--bg);border:3px solid var(--lake)}
+.stops li.now::before{background:var(--red);border-color:var(--red)}
+.stops time{display:block;font:600 13px Sora,sans-serif;color:var(--mut)}
+.side{background:var(--lake2);border-radius:16px;padding:20px}
+.side h4{margin:0 0 6px;font-size:15px}
+.side p,.side ul{margin:0 0 16px;font-size:15px}
+.side ul{padding-left:18px}
+.alt{font:800 32px Sora,sans-serif;color:var(--hi);margin-bottom:12px}
+.stay{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin-bottom:16px}
+.nav2{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+@media(max-width:760px){.day{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="plan"><div class="wrap">
+ <h2>每日行程</h2>
+ <p class="sub">点选日期或用 ← → 键切换。出发后会自动打开当天，并标出当前时段。高铁车次与时间以出票为准。</p>
+ <div class="days" id="days" role="tablist" aria-label="选择日期"></div>
+ <div class="day" id="day"></div>
+</div></section>
+
+<style>
+#erhai{background:var(--lake2)}
+.loops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.loop{background:var(--bg);border-radius:16px;padding:18px}
+.loop h3{font-size:19px;margin-bottom:12px}
+.loop h3 span{color:var(--red);font-size:14px;margin-left:6px}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:12px}
+.chain b{background:var(--lake);color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600}
+.chain i{color:var(--gold);font-style:normal;font-weight:800}
+.loop p{margin:0;font-size:15px;color:var(--mut)}
+</style>
+<section id="erhai"><div class="wrap">
+ <h2>大理三天，东、北、西岸各一天</h2>
+ <p class="sub">按岸线分日安排，避免同一天重复绕湖。距离仅供参考。</p>
+ <div class="loops" id="loops"></div>
+</div></section>
+
+<style>
+.bk{display:grid;gap:10px}
+.bkrow{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bkrow b{display:block}
+.bkrow small{color:var(--mut);font-size:14px}
+.when{font:600 14px Sora,sans-serif;color:var(--mut)}
+.st{min-height:40px;min-width:88px;border-radius:999px;border:0;font-weight:700;font-size:14px;padding:0 14px}
+.st[data-s="已订"],.st[data-s="已出票"]{background:#1f7a4d;color:#fff}
+.st[data-s="已选定"]{background:var(--lake);color:#fff}
+.st[data-s="待订"],.st[data-s="待出票"]{background:var(--gold);color:#1a1300}
+.st[data-s="待核实"]{background:var(--red);color:#fff}
+.bkh{font-size:18px;margin:26px 0 10px}
+@media(max-width:560px){.bkrow{grid-template-columns:minmax(0,1fr) auto}.when{grid-column:1/-1}}
+</style>
+<section id="book"><div class="wrap">
+ <h2>预订状态</h2>
+ <p class="sub" id="bksum">点状态标签可切换（待订 → 已选定 → 已订），保存在本浏览器。</p>
+ <h3 class="bkh">酒店（8 晚）</h3>
+ <div class="bk" id="hotels"></div>
+ <h3 class="bkh">高铁（三段）</h3>
+ <div class="bk" id="trains"></div>
+</div></section>
+
+<style>
+#prep{background:var(--lake2)}
+.packgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.pk{background:var(--bg);border-radius:14px;padding:16px}
+.pk h3{font-size:17px;margin-bottom:6px}
+.pk label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:15px;cursor:pointer}
+.pk input{width:20px;height:20px;accent-color:var(--red);flex:none;margin-top:2px}
+.pk label:has(input:checked){color:var(--mut);text-decoration:line-through}
+.prog{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:0 0 20px;max-width:520px}
+.prog i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.addrow{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.addrow input{flex:1 1 220px;min-height:44px;font-size:16px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+</style>
+<section id="prep"><div class="wrap">
+ <h2>出发前确认 & 行李</h2>
+ <p class="sub" id="packsum">勾选会保存在本浏览器。</p>
+ <div class="prog"><i id="packbar"></i></div>
+ <div class="packgrid" id="packgrid"></div>
+ <form class="addrow" id="addform">
+  <input id="additem" placeholder="加入自己的项目" aria-label="加入自己的清单项目">
+  <button class="btn">加入</button>
+  <button class="btn ghost" type="button" id="resetpack">全部取消勾选</button>
+ </form>
+</div></section>
+
+<style>
+#money{background:var(--lake);color:#fff}
+#money .sub{color:#cfdbea}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:30px}
+.mform{display:grid;gap:10px;align-content:start}
+.mform label{font-size:14px;color:#cfdbea;display:grid;gap:4px}
+.mform input,.mform select{min-height:44px;font-size:16px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:#101c2c}
+.mform .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.btn.gold{background:var(--gold);color:#1a1300}
+.tot{display:flex;flex-wrap:wrap;gap:28px;margin-bottom:18px}
+.tot b{display:block;font:800 32px Sora,sans-serif;color:var(--gold)}
+.tot span{font-size:13px;color:#aac0d8}
+.cats{display:grid;gap:12px;margin-bottom:18px}
+.cat{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 12px;font-size:14px}
+.cat .tr{height:14px;background:#24496f;border-radius:4px;overflow:hidden;align-self:center}
+.cat .tr i{display:block;height:100%;background:var(--gold)}
+.cat .tr i.over{background:#ff6b6b}
+.cat small{grid-column:2;color:#aac0d8}
+.log{list-style:none;padding:0;margin:0;max-height:320px;overflow:auto}
+.log li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #2b5079;font-size:15px}
+.log small{color:#aac0d8;display:block}
+.log button{background:none;border:0;color:#aac0d8;min-width:44px;min-height:44px;font-size:20px}
+@media(max-width:760px){.mgrid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="money"><div class="wrap">
+ <h2>预算 RM 9,650，边走边记</h2>
+ <p class="sub">按人民币记账，以 ¥1 ≈ RM0.60 换算（可改）。预算不含国际航班与个人购物。记录只存在本浏览器。</p>
+ <div class="mgrid">
+  <form class="mform" id="mform">
+   <label>项目<input id="mwhat" placeholder="例：玉龙雪山大索道" required></label>
+   <div class="row">
+    <label>金额（¥）<input id="mamt" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+    <label>类别<select id="mcat"></select></label>
+   </div>
+   <div class="row">
+    <label>日期<select id="mday"></select></label>
+    <label>RM / ¥1<input id="mrate" type="number" step="0.001" min="0" value="0.60" inputmode="decimal"></label>
+   </div>
+   <button class="btn gold">记一笔</button>
+  </form>
+  <div>
+   <div class="tot"><div><b id="trm">RM0</b><span>已花（¥<span id="tcny">0</span>）</span></div><div><b id="tleft">RM9,650</b><span>预算剩余</span></div></div>
+   <div class="cats" id="cats"></div>
+   <ul class="log" id="log"></ul>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.bars{display:grid;gap:10px;margin-bottom:30px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr);gap:12px;align-items:center}
+.bar span{font-size:15px;font-weight:600}
+.bar i{display:block;height:30px;border-radius:6px;background:var(--lake);position:relative}
+.bar i.hi{background:var(--red)}
+.bar i em{position:absolute;right:8px;top:4px;color:#fff;font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}
+.tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:18px}
+.tip{border-top:4px solid var(--gold);padding-top:12px}
+.tip h3{font-size:18px;margin-bottom:6px}
+.tip p,.tip ul{margin:0;font-size:15px}
+.tip ul{padding-left:18px}
+.sos{margin-top:30px;background:var(--red);color:#fff;border-radius:16px;padding:18px 20px;display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.sos b{font:800 30px Sora,sans-serif;display:block}
+.sos span{font-size:13px}
+footer{padding:24px 0 40px;color:var(--mut);font-size:13px}
+</style>
+<section id="tips"><div class="wrap">
+ <h2>一路升到海拔 4,506 米</h2>
+ <p class="sub">各地海拔为约数。雪山当天是全程最高点，香格里拉则要连住两晚。</p>
+ <div class="bars" id="bars"></div>
+ <div class="tips" id="tipgrid"></div>
+ <div class="sos">
+  <div><b>110</b><span>报警</span></div>
+  <div><b>120</b><span>急救</span></div>
+  <div><b>119</b><span>火警</span></div>
+  <div><b>12301</b><span>旅游投诉热线</span></div>
+ </div>
+</div></section>
+<footer><div class="wrap">根据《云南十天跨年自由行》行程整理。所有活动、车次与开放时间以景区、酒店、官方公告及实际订单为准。</div></footer>
+
+<script>
+{
+const T=[
+ {d:"D1",date:"2026-12-28",wk:"周一",city:"昆明",title:"老街、石林与海埂大坝",lead:"凌晨抵达，短暂休息后再出发；建议包车",alt:1890,
+  stops:[["02:00","04:00","抵昆明长水机场，接机至酒店，寄存行李"],["04:00","09:00","提前入住休息（须事先确认）"],["09:00","10:00","昆明老街、南屏步行街，早餐"],["10:00","14:30","前往石林，参观核心石林景区、午餐"],["14:30","18:00","包车返回昆明，海埂大坝观滇池与海鸥"],["19:00","21:30","老街夜逛、金马碧鸡坊、过桥米线"]],
+  tips:["石林往返路程较长，先确保睡眠充足","若到达后过于疲累，可删减石林，保留市区和滇池","推荐包车往返，避免多次转乘"],
+  stay:"Unique Leju Hotel（昆明老街南屏步行街店）｜夜间提前入住待确认"},
+ {d:"D2",date:"2026-12-29",wk:"周二",city:"大理",title:"洱海东岸与双廊日落",lead:"昆明乘高铁到大理，沿东岸游玩后入住无心",alt:1980,
+  stops:[["06:30","10:00","退房，前往车站，目标早班高铁至大理"],["10:00","12:00","包车沿洱海东岸至小普陀，拍照观海鸥"],["12:00","13:15","挖色码头、湖边村落，往双廊"],["13:15","15:00","午餐、入住 Wuxin Lake View Hostel"],["15:00","18:45","双廊古镇、玉几岛；回酒店欣赏日落"],["19:00","21:30","双廊晚餐、湖边夜逛，返酒店"]],
+  tips:["湖景住宿：沐风房型约 RM520/晚","晚间打车或请酒店协助安排返程"],
+  stay:"Wuxin Lake View Hostel（无心湖景客栈）｜12/29–31 两晚，已订"},
+ {d:"D3",date:"2026-12-30",wk:"周三",city:"喜洲·周城",title:"喜洲古镇与周城扎染深度游",lead:"08:00 出发，给喜洲和扎染体验留足时间",alt:1980,
+  stops:[["08:00","09:00","双廊酒店出发，包车赴喜洲"],["09:00","11:45","喜洲早市、转角楼、四方街、严家大院"],["11:45","13:45","喜洲粑粑、午餐、田园咖啡"],["14:00","16:30","周城璞真扎染博物馆，白族扎染手作"],["16:30","18:15","周城村落漫步、返双廊酒店"],["19:00","21:30","湖畔晚餐，双廊夜逛或酒店休息"]],
+  tips:["提前预约约 2.5 小时扎染体验，制作自己的布艺纪念品","关注白族传统院落、织染和当地手工艺","喜洲粑粑、乳扇、白族三道茶可按兴趣体验"],
+  stay:"Wuxin Lake View Hostel（第二晚）"},
+ {d:"D4",date:"2026-12-31",wk:"周四",city:"大理古城",title:"环洱海西岸，大理古城跨年",lead:"换酒店，行李随包车；三月街、三塔与生态廊道集中同一天",alt:1980,
+  stops:[["08:30","11:00","无心退房，前往三月街赶集（待确认）"],["11:15","13:45","崇圣寺三塔、午餐"],["13:45","14:45","前往磻溪 S 湾，湖边拍照"],["14:45","16:45","沿洱海生态廊道骑行至才村码头，散步"],["16:45","18:30","入住沐山·沽月，人民路、复兴路、五华楼"],["18:30","21:30","晚餐、洋人街、古城购物"],["22:00","24:15","人民路／洋人街跨年倒数，回酒店"]],
+  tips:["优先在古城活动，三塔非遗园活动须查当日公告","三月街是否赶集、活动与营业时间须提前核实","节日人流较多，预先安排回程；延误时缩短三塔或购物"],
+  stay:"Mushan | Guyue（大理古城洱海店）｜12/31 一晚，已选定"},
+ {d:"D5",date:"2027-01-01",wk:"周五",city:"大理 → 丽江",title:"大理早市、龙龛古渡与丽江古城",lead:"建议选 13:00–14:00 附近高铁；如已订 11:25 班次则按早班方案",alt:2400,
+  stops:[["07:00","08:15","北门菜市场，早餐、逛本地早市"],["08:15","09:10","回酒店退房，前往龙龛古渡"],["09:10","10:00","龙龛古渡湖景与红杉拍照"],["10:00","16:00","前往大理站；搭高铁至丽江（按出票调整）"],["16:00","18:00","丽江酒店入住，忠义市场、木府周边"],["18:00","21:30","四方街、大水车（玉河广场）、东大街、忠义夜市"]],
+  tips:["早班车备选 D3461 11:25–13:18（待出票），09:30 前离开龙龛","沐山酒店至大理站预留 45–60 分钟","若跨年后早起困难，删减龙龛或换较晚车次"],
+  stay:"丽江古城附近酒店｜1/1–3 两晚，待订"},
+ {d:"D6",date:"2027-01-02",wk:"周六",city:"玉龙雪山",title:"玉龙雪山、蓝月谷、白沙古镇",lead:"雪山大索道优先，时间按实名预约及天气调整",alt:4506,
+  stops:[["06:30","08:30","早餐，07:00 包车出发至雪山游客中心"],["08:30","11:30","冰川公园大索道，约 4506 米观景区"],["11:30","12:30","景区午餐、短暂休息"],["12:30","14:30","蓝月谷，湖边漫步与拍照"],["15:30","17:30","白沙古镇，纳西风格建筑、咖啡"],["18:30","21:30","回丽江古城，晚餐及夜间自由购物"]],
+  tips:["提前确定雪山入园及大索道时段；遇停运按景区安排","不要勉强登高，注意保暖及身体状态","若索道排队或天气延误，缩短白沙古镇"],
+  stay:"丽江古城附近酒店（第二晚）"},
+ {d:"D7",date:"2027-01-03",wk:"周日",city:"丽江 → 香格里拉",title:"虎跳峡、纳帕海与独克宗古城",lead:"丽江至香格里拉包车，一路游览并带行李",alt:3280,
+  stops:[["07:00","08:30","忠义早市、早餐、退房"],["08:30","11:45","乘车至上虎跳峡，游览峡谷观景段"],["11:45","14:30","午餐，乘车前往香格里拉"],["14:30","17:00","十里雪山咖啡、纳帕海大经幡、依拉草原"],["17:00","18:30","香格里拉酒店入住、晚餐"],["19:00","21:00","独克宗古城、月光广场夜景"]],
+  tips:["冬季草原景色不同；经幡和羊驼地点需现场确认","黑豆咖啡屋可作为休息与拍照备选"],
+  stay:"独克宗古城附近酒店｜1/3–5 两晚，待订"},
+ {d:"D8",date:"2027-01-04",wk:"周一",city:"香格里拉",title:"松赞林寺与普达措国家公园",lead:"包车游览，根据冬季景区开放时段调整顺序",alt:3500,
+  stops:[["08:00","09:00","酒店早餐，出发至松赞林寺"],["09:00","11:30","松赞林寺、拉姆央措湖周边"],["11:30","13:00","午餐，前往普达措国家公园"],["13:00","16:00","普达措、属都湖步道（按开放路线）"],["16:00","18:00","返独克宗，休息及用餐"],["19:00","21:00","月光广场、龟山公园、大转经筒"]],
+  tips:["寺院内尊重宗教习俗和拍照规定","可体验藏式酥油茶、牦牛肉火锅","如普达措末班车或入园时段较早，改为上午游览"],
+  stay:"独克宗古城附近酒店（第二晚）"},
+ {d:"D9",date:"2027-01-05",wk:"周二",city:"香格里拉 → 昆明",title:"高铁返昆明，夜赴机场",lead:"目标下午抵达昆明，预留充足机场办理时间",alt:1890,
+  stops:[["07:00","08:00","早餐、退房，乘车前往香格里拉站"],["08:00","13:30","目标高铁至昆明，约 5.5 小时（待出票）"],["14:00","18:00","昆明行李寄存、老街自由购物或咖啡"],["18:00","20:30","晚餐，取行李，准备出发至机场"],["22:00","24:00","抵昆明长水机场，办理值机及出境"]],
+  tips:["尽量选较早高铁，16:00 前抵昆明","机场交通预留 60–90 分钟及节日拥堵时间","以航司要求的国际航班报到时间为准"],
+  stay:"1 月 5 日不订酒店（凌晨航班）"},
+ {d:"D10",date:"2027-01-06",wk:"周三",city:"回程",title:"凌晨航班返回马来西亚",lead:"02:00 起飞",alt:1890,
+  stops:[["02:00","","航班起飞，返回马来西亚"]],tips:["航班时间按你提供的计划"],stay:"回家 🏠".replace(" 🏠","")}
+];
+const $=i=>document.getElementById(i);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* map */
+const px=lo=>40+(lo-99.35)/(103.65-99.35)*520,py=la=>440-(la-24.6)/(28.15-24.6)*400;
+const S={km:["昆明",102.71,25.04,1],sl:["石林",103.33,24.82,0],dl:["大理",100.23,25.61,1],xz:["喜洲",100.13,25.85,0],sg:["双廊",100.19,25.92,0],lj:["丽江",100.23,26.87,1],yl:["玉龙雪山",100.18,27.10,0],th:["虎跳峡",100.09,27.21,0],xg:["香格里拉",99.70,27.83,1],pd:["普达措",99.97,27.86,0]};
+const P=k=>[px(S[k][1]),py(S[k][2])];
+const seq=["km","sl","km","dl","sg","xz","dl","lj","yl","lj","th","xg","pd","xg"];
+let m=`<ellipse cx="${px(100.22)}" cy="${py(25.76)}" rx="9" ry="30" fill="#5aa0e0" opacity=".85" transform="rotate(-8 ${px(100.22)} ${py(25.76)})"/><ellipse cx="${px(102.68)}" cy="${py(24.88)}" rx="8" ry="20" fill="#5aa0e0" opacity=".7"/>`;
+m+=`<path d="M${px(99.95)} ${py(27.2)} l13 -26 l13 26z M${px(100.1)} ${py(27.16)} l11 -20 l11 20z" fill="#fff" opacity=".9"/>`;
+m+=`<polyline points="${seq.map(k=>P(k).join(',')).join(' ')}" fill="none" stroke="#f2a900" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round"/>`;
+m+=`<path d="M${P("xg").join(' ')} C ${px(101.2)} ${py(27.6)}, ${px(102.6)} ${py(26.6)}, ${P("km").join(' ')}" fill="none" stroke="#aac0d8" stroke-width="2" stroke-dasharray="2 6"/><text x="${px(101.6)}" y="${py(27.05)}" fill="#aac0d8" font-size="13">1/5 高铁返昆明</text>`;
+const lab={km:[16,"start"],sl:[14,"start"],dl:[-16,"end"],xz:[-14,"end"],sg:[14,"start"],lj:[16,"start"],yl:[14,"start"],th:[-14,"end"],xg:[-16,"end"],pd:[14,"start"]};
+for(const k in S){const[x,y]=P(k),big=S[k][3];m+=`<circle cx="${x}" cy="${y}" r="${big?9:5}" fill="${big?'#c8102e':'#f2a900'}" stroke="#fff" stroke-width="${big?3:2}"/><text x="${x+lab[k][0]}" y="${y+5}" text-anchor="${lab[k][1]}" fill="#fff" font-weight="${big?700:400}" font-size="${big?18:13}">${S[k][0]}</text>`}
+m+=`<text x="${px(103.0)}" y="${py(25.04)+30}" fill="#aac0d8" font-size="13" text-anchor="middle">✈ 吉隆坡</text>`;
+$("map").innerHTML=m;
+
+/* dates */
+const now=new Date();const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const tY=ymd(now),ti=T.findIndex(x=>x.date==tY);
+const diff=Math.round((new Date(2026,11,28)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+$("count").textContent=ti>=0?`旅途中 · ${T[ti].d} ${T[ti].city}`:diff>0?`还有 ${diff} 天出发`:"旅程结束，欢迎回家";
+const mins=s=>{const[h,mm]=s.split(':');return h*60+ +mm};
+
+/* days */
+let cur=ti>=0?ti:Math.min(load("yn-day",0)|0,T.length-1);
+$("days").innerHTML=T.map((x,i)=>`<button role="tab" id="t${i}" aria-selected="false"><small>${x.d} · ${x.date.slice(5).replace('-','/')}</small><b>${x.city}</b></button>`).join('');
+function show(i){cur=(i+T.length)%T.length;save("yn-day",cur);const x=T[cur];
+ document.querySelectorAll('#days button').forEach((b,j)=>b.setAttribute('aria-selected',j==cur));
+ $("t"+cur).scrollIntoView({block:'nearest',inline:'nearest'});
+ const nm=now.getHours()*60+now.getMinutes(),isToday=x.date==tY;
+ $("day").innerHTML=`<div><div class="where">${x.d} · ${x.date.slice(5).replace('-','月')}日（${x.wk}）· ${x.city}</div><h3>${x.title}</h3><p class="lead">${x.lead}</p>
+ <ol class="stops">${x.stops.map(s=>`<li class="${isToday&&s[1]&&nm>=mins(s[0])&&nm<mins(s[1])?'now':''}"><time>${s[0]}${s[1]?'–'+s[1].replace('24:','00:'):''}</time>${s[2]}</li>`).join('')}</ol>
+ <div class="nav2"><button class="btn ghost" id="prev">← 前一天</button><button class="btn ghost" id="next">后一天 →</button></div></div>
+ <aside class="side"><h4>海拔约</h4><div class="alt">${x.alt.toLocaleString()} m</div>
+ <h4>住宿</h4><div class="stay">${x.stay}</div><h4>当天提示</h4><ul>${x.tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+ <h4>我的备注</h4><textarea id="note" rows="3" style="width:100%;font:inherit;font-size:16px;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)" placeholder="车次、司机电话、订单号…">${esc(load('yn-note-'+cur,''))}</textarea></aside>`;
+ $("prev").onclick=()=>show(cur-1);$("next").onclick=()=>show(cur+1);
+ $("note").oninput=e=>save('yn-note-'+cur,e.target.value);
+}
+$("days").addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.id.slice(1))});
+addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.key=='ArrowRight')show(cur+1);if(e.key=='ArrowLeft')show(cur-1)});
+show(cur);
+
+/* erhai */
+const E=[["12/29 东岸","D2",["大理站","小普陀","挖色","双廊无心"],"包车沿洱海东岸，入住后逛双廊。"],
+ ["12/30 北岸","D3",["无心","喜洲","周城","无心"],"双廊至喜洲约 28 km，喜洲至周城约 5 km。"],
+ ["12/31 西岸","D4",["无心","三月街 / 三塔","磻溪 S 湾","才村","沐山"],"S 湾至才村生态廊道约 10.5 km，骑行含拍照预留 90 分钟。"]];
+$("loops").innerHTML=E.map(e=>`<div class="loop"><h3>${e[0]}<span>${e[1]}</span></h3><div class="chain">${e[2].map(s=>`<b>${s}</b>`).join('<i>→</i>')}</div><p>${e[3]}</p></div>`).join('');
+
+/* bookings */
+const H=[["h1","12/28","昆明","Unique Leju Hotel","1 晚","待核实"],["h2","12/29–31","双廊","Wuxin Lake View Hostel","2 晚 · 沐风房约 RM520/晚","已订"],["h3","12/31–1/1","大理古城","Mushan | Guyue","1 晚","已选定"],["h4","1/1–3","丽江","古城／忠义市场附近","2 晚","待订"],["h5","1/3–5","香格里拉","独克宗古城附近","2 晚","待订"]];
+const R=[["r1","12/29","昆明 → 大理","早班"],["r2","1/1","大理 → 丽江","午间 13:00–14:00；备选 D3461 11:25–13:18"],["r3","1/5","香格里拉 → 昆明","早班，约 5.5 小时，16:00 前抵昆明"]];
+let bs=load("yn-bk",{});
+const HS=["待核实","待订","已选定","已订"],RS=["待出票","已出票"];
+function renderBk(){
+ $("hotels").innerHTML=H.map(h=>{const s=bs[h[0]]||h[5];return`<div class="bkrow"><span class="when">${h[1]}</span><div><b>${h[2]} · ${h[3]}</b><small>${h[4]}</small></div><button class="st" data-id="${h[0]}" data-s="${s}" aria-label="${h[2]}酒店状态：${s}，点按切换">${s}</button></div>`}).join('');
+ $("trains").innerHTML=R.map(r=>{const s=bs[r[0]]||"待出票";return`<div class="bkrow"><span class="when">${r[1]}</span><div><b>${r[2]}</b><small>${r[3]}</small></div><button class="st" data-id="${r[0]}" data-s="${s}" aria-label="${r[2]}高铁状态：${s}，点按切换">${s}</button></div>`}).join('');
+ const done=H.filter(h=>(bs[h[0]]||h[5])=="已订").length+R.filter(r=>bs[r[0]]=="已出票").length;
+ $("bksum").textContent=`已完成 ${done} / 8 项。点状态标签可切换，保存在本浏览器。`}
+document.addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;const id=b.dataset.id,L=id[0]=='h'?HS:RS;bs[id]=L[(L.indexOf(b.dataset.s)+1)%L.length];save("yn-bk",bs);renderBk()});
+renderBk();
+
+/* checklist + packing */
+const PK={"交通与酒店":["核对昆明凌晨入住、接机和 12/28 行李","三段高铁出票：12/29、1/1、1/5","核对沐山酒店订单，预订丽江及香格里拉","预订包车，安排单向骑行与行李接送"],
+"门票与活动":["预约喜洲／周城扎染手作","确认三月街赶集和大理跨年活动","预约玉龙雪山入园、大索道及所需实名票","核对虎跳峡、普达措冬季开放与交通"],
+"证件与支付":["护照（有效期 6 个月以上）","支付宝／微信绑定外卡并实名","少量人民币现金","旅游保险","航班与订单截图（离线可看）"],
+"冬季行李":["羽绒服（香格里拉夜间零下）","保暖内衣、毛帽、手套","防滑好走的鞋","防晒霜、墨镜、润唇膏","个人常备药、晕车药","充电宝（随身）、转换插头","保温杯"]};
+let ticks=load("yn-pack",{}),extra=load("yn-extra",[]);
+function renderPack(){const all={...PK};if(extra.length)all["我的项目"]=extra;
+ $("packgrid").innerHTML=Object.entries(all).map(([k,v])=>`<div class="pk"><h3>${esc(k)}</h3>${v.map(it=>`<label><input type="checkbox" data-k="${esc(it)}" ${ticks[it]?'checked':''}>${esc(it)}</label>`).join('')}</div>`).join('');
+ const f=Object.values(all).flat(),c=f.filter(i=>ticks[i]).length;
+ $("packsum").textContent=`已完成 ${c} / ${f.length} 项。勾选会保存在本浏览器。`;$("packbar").style.width=(c/f.length*100)+'%'}
+$("packgrid").addEventListener('change',e=>{ticks[e.target.dataset.k]=e.target.checked;save("yn-pack",ticks);renderPack()});
+$("addform").addEventListener('submit',e=>{e.preventDefault();const v=$("additem").value.trim();if(v&&!extra.includes(v)){extra.push(v);save("yn-extra",extra)}$("additem").value='';renderPack()});
+$("resetpack").onclick=()=>{ticks={};save("yn-pack",ticks);renderPack()};
+renderPack();
+
+/* budget */
+const B=[["酒店",3500],["包车及市内交通",2500],["高铁",600],["门票与体验",1200],["餐饮",1500],["其他",350]];
+let ex=load("yn-ex",[]);$("mrate").value=load("yn-rate","0.60");
+$("mcat").innerHTML=B.map(b=>`<option>${b[0]}</option>`).join('');
+$("mday").innerHTML=T.map((x,i)=>`<option value="${i}">${x.d} · ${x.city}</option>`).join('');$("mday").value=ti>=0?ti:cur;
+function renderEx(){const r=parseFloat($("mrate").value)||0,tot=ex.reduce((s,e)=>s+e.a,0);
+ $("tcny").textContent=tot.toLocaleString(undefined,{maximumFractionDigits:0});
+ $("trm").textContent='RM'+Math.round(tot*r).toLocaleString();
+ const left=9650-tot*r;$("tleft").textContent=(left<0?'-':'')+'RM'+Math.abs(Math.round(left)).toLocaleString();
+ $("cats").innerHTML=B.map(([k,bud])=>{const sp=ex.filter(e=>e.c==k).reduce((s,e)=>s+e.a,0)*r;const p=Math.min(100,sp/bud*100);
+  return`<div class="cat"><span>${k}</span><div class="tr"><i class="${sp>bud?'over':''}" style="width:${p}%"></i></div><small>RM${Math.round(sp).toLocaleString()} / RM${bud.toLocaleString()}</small></div>`}).join('');
+ $("log").innerHTML=ex.map((e,i)=>({e,i})).reverse().map(({e,i})=>`<li><div>${esc(e.w)}<small>${T[e.d]?.d||''} · ${esc(e.c)}</small></div><div>¥${e.a.toFixed(2)}<small>RM${(e.a*r).toFixed(2)}</small></div><button data-i="${i}" aria-label="删除 ${esc(e.w)}">×</button></li>`).join('')}
+$("mform").addEventListener('submit',e=>{e.preventDefault();const a=parseFloat($("mamt").value);if(!(a>=0))return;
+ ex.push({w:$("mwhat").value.trim(),a,c:$("mcat").value,d:+$("mday").value});save("yn-ex",ex);$("mwhat").value='';$("mamt").value='';renderEx()});
+$("log").addEventListener('click',e=>{const b=e.target.closest('button');if(b){ex.splice(+b.dataset.i,1);save("yn-ex",ex);renderEx()}});
+$("mrate").addEventListener('input',()=>{save("yn-rate",$("mrate").value);renderEx()});
+renderEx();
+
+/* altitude + tips */
+const A=[["昆明",1890],["大理 / 双廊",1980],["丽江",2400],["玉龙雪山观景区",4506],["虎跳峡",1800],["香格里拉",3280],["普达措",3500]];
+$("bars").innerHTML=A.map(a=>`<div class="bar"><span>${a[0]}</span><i class="${a[1]>=3400?'hi':''}" style="width:${Math.max(30,a[1]/4506*100)}%"><em>${a[1].toLocaleString()} m</em></i></div>`).join('');
+const TP=[["冬季天气（约）","<ul><li>昆明、大理：白天约 15–18°C，早晚 2–5°C</li><li>丽江：白天约 13°C，夜间接近 0°C</li><li>香格里拉：白天 5–8°C，夜间可达零下 10°C</li><li>雪山顶风大寒冷，务必全副保暖</li></ul>"],
+["高原注意","<ul><li>到香格里拉第一晚不洗澡过久、不剧烈活动</li><li>多喝水，少喝酒</li><li>雪山上慢走，可在山下买小罐氧气</li><li>头痛、气喘持续加重时，往低处走并就医</li></ul>"],
+["跨年夜","<ul><li>人民路、洋人街人流极多，约好走散时的集合点</li><li>手机充满电，带充电宝</li><li>提前看好回沐山的步行路线</li></ul>"],
+["手机 App","<ul><li>支付宝／微信支付</li><li>高德地图（离线地图）</li><li>12306 或 携程：高铁票</li><li>滴滴打车</li><li>出发前装好 VPN</li></ul>"],
+["寺院礼仪","<p>松赞林寺与转经筒按顺时针方向绕行；不触碰僧人和法器；殿内拍照先看规定。</p>"],
+["入境","<p>马来西亚护照目前可免签入境中国短期停留；出发前再确认最新规定。</p>"]];
+$("tipgrid").innerHTML=TP.map(t=>`<div class="tip"><h3>${t[0]}</h3>${t[1]}</div>`).join('');
+
+addEventListener("claude:export",e=>e.detail.setRows("#day",T.map(x=>({日:x.d,日期:x.date,地点:x.city,主题:x.title,行程:x.stops.map(s=>s[0]+(s[1]?'–'+s[1]:'')+' '+s[2]).join('；'),住宿:x.stay}))));
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#mwhat,#mamt,#mcat,#mday,#additem').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<script>if("serviceWorker" in navigator&&location.protocol=="https:"){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+</body>
+</html>

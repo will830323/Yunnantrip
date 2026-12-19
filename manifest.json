@@ -1,0 +1,19 @@
+{
+  "name": "云南十天跨年自由行",
+  "short_name": "云南之旅",
+  "description": "Yunnan 10-day New Year trip: itinerary, bookings, checklist and expense log for Kunming, Dali, Lijiang and Shangri-La.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12355b",
+  "theme_color": "#12355b",
+  "lang": "zh-Hans",
+  "categories": ["travel"],
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
